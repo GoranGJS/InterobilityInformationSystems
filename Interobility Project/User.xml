@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<User>
+    <id>1</id>
+    <name>John Doe</name>
+    <email>john.doe@example.com</email>
+    <gender>male</gender>
+    <status>active</status>
+</User>
