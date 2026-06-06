@@ -1,6 +1,6 @@
 package hr.algebra.iis.users.iisprojectgoran.controller.mvc;
 
-import hr.algebra.iis.users.iisprojectgoran.configuration.ApiMode;
+import hr.algebra.iis.users.iisprojectgoran.model.ApiMode;
 import hr.algebra.iis.users.iisprojectgoran.service.ApiModeService;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
@@ -42,16 +42,6 @@ public class HomeController {
     public String setApiMode(@RequestParam ApiMode mode, HttpSession session) {
         apiModeService.setMode(session, mode);
         return "redirect:/home";
-    }
-
-    @GetMapping("/data-entry")
-    public String dataEntry() {
-        return "data-entry";
-    }
-
-    @GetMapping("/soap-search")
-    public String soapSearch() {
-        return "soap-search";
     }
 
     private String resolveAccessLevel(Authentication authentication) {

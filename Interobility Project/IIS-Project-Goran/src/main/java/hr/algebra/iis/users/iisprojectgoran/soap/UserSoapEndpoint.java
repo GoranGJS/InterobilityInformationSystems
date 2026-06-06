@@ -27,4 +27,8 @@ public interface UserSoapEndpoint {
 
     @WebMethod
     void updateUser(@WebParam(name = "id") Integer id, @WebParam(name = "user") UserSoap user);
+
+    @WebMethod
+    @WebResult(name = "user")
+    List<UserSoap> searchUsers(@WebParam(name = "term") String term);
 }

@@ -1,6 +1,6 @@
 package hr.algebra.iis.users.iisprojectgoran.service;
 
-import hr.algebra.iis.users.iisprojectgoran.configuration.ApiMode;
+import hr.algebra.iis.users.iisprojectgoran.model.ApiMode;
 import hr.algebra.iis.users.iisprojectgoran.configuration.ApiModeProperties;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;

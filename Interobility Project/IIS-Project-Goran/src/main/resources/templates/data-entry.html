@@ -11,7 +11,41 @@
 
 <div class="container">
     <h1 class="h3 mb-3">Data Entry</h1>
-    <p class="text-muted">TODO: Upload and validate JSON/XML files with schema validation.</p>
+    <p class="text-muted mb-4">
+        Upload a JSON and XML file for the same user. Both files are validated against
+        <code>user.schema.json</code> and <code>user.xsd</code> before saving to the database.
+    </p>
+
+    <div th:if="${successMessage != null}" class="alert alert-success" th:text="${successMessage}">
+        User saved.
+    </div>
+
+    <div th:if="${errors != null}" class="alert alert-danger">
+        <p class="mb-2 fw-semibold">Validation failed:</p>
+        <ul class="mb-0">
+            <li th:each="error : ${errors}" th:text="${error}">Error</li>
+        </ul>
+    </div>
+
+    <div class="card shadow-sm" style="max-width: 32rem;" sec:authorize="hasRole('ADMIN')">
+        <div class="card-body">
+            <form th:action="@{/data-entry}" method="post" enctype="multipart/form-data">
+                <div class="mb-3">
+                    <label for="jsonFile" class="form-label">JSON file</label>
+                    <input type="file" class="form-control" id="jsonFile" name="jsonFile" accept=".json,application/json" required>
+                </div>
+                <div class="mb-3">
+                    <label for="xmlFile" class="form-label">XML file</label>
+                    <input type="file" class="form-control" id="xmlFile" name="xmlFile" accept=".xml,text/xml,application/xml" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Upload and validate</button>
+            </form>
+        </div>
+    </div>
+
+    <p class="text-muted mt-3" sec:authorize="!hasRole('ADMIN')">
+        Only users with full access can upload data.
+    </p>
 </div>
 </body>
 </html>

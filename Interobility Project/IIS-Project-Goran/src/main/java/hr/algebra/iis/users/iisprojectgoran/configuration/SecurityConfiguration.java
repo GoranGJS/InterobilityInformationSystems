@@ -10,6 +10,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -21,6 +22,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 @AllArgsConstructor
 public class SecurityConfiguration {
 
@@ -30,7 +32,7 @@ public class SecurityConfiguration {
     @Order(1)
     public SecurityFilterChain restSecurityFilterChain(HttpSecurity http) {
         return http
-                .securityMatcher("/api/**")
+                .securityMatcher("/api/**", "/graphql")
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
@@ -40,6 +42,8 @@ public class SecurityConfiguration {
                         .requestMatchers("/api/cloud/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/local/**").hasRole("ADMIN")
                         .requestMatchers("/api/local/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/data-entry").hasRole("ADMIN")
+                        .requestMatchers("/graphql").hasAnyRole("USER", "ADMIN")
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
@@ -61,7 +65,11 @@ public class SecurityConfiguration {
                         .requestMatchers("/auth/**").permitAll()
                         .requestMatchers("/ws/**").permitAll()
                         .requestMatchers("/login", "/css/**", "/js/**").permitAll()
-                        .requestMatchers("/home", "/home/api-mode", "/data-entry", "/soap-search", "/weather").hasAnyRole("USER", "ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/data-entry").hasAnyRole("USER", "ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/data-entry").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/soap-search").hasAnyRole("USER", "ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/soap-search").hasAnyRole("USER", "ADMIN")
+                        .requestMatchers("/home", "/home/api-mode", "/weather", "/graphql-ui").hasAnyRole("USER", "ADMIN")
                         .requestMatchers("/users", "/users/**").hasAnyRole("USER", "ADMIN")
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .anyRequest().permitAll()

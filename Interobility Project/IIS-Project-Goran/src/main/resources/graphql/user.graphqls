@@ -1,0 +1,30 @@
+enum ApiMode {
+    ONLINE
+    OFFLINE
+}
+
+type User {
+    id: ID
+    name: String!
+    email: String!
+    gender: String!
+    status: String!
+}
+
+input UserInput {
+    name: String!
+    email: String!
+    gender: String!
+    status: String!
+}
+
+type Query {
+    users(apiMode: ApiMode): [User!]!
+    user(id: ID!): User
+}
+
+type Mutation {
+    createUser(input: UserInput!): User!
+    updateUser(id: ID!, input: UserInput!): User!
+    deleteUser(id: ID!): Boolean!
+}

@@ -1,8 +1,11 @@
 package hr.algebra.iis.users.iisprojectgoran.soap;
 
+import hr.algebra.iis.users.iisprojectgoran.dto.SoapSearchResultDto;
 import hr.algebra.iis.users.iisprojectgoran.dto.UserDto;
+import hr.algebra.iis.users.iisprojectgoran.model.ApiMode;
 import hr.algebra.iis.users.iisprojectgoran.model.User;
 import hr.algebra.iis.users.iisprojectgoran.repository.UserRepository;
+import hr.algebra.iis.users.iisprojectgoran.service.SoapSearchService;
 import hr.algebra.iis.users.iisprojectgoran.service.interfaces.UserService;
 import jakarta.jws.WebService;
 import lombok.RequiredArgsConstructor;
@@ -21,6 +24,7 @@ public class UserSoapEndpointImpl implements UserSoapEndpoint {
 
     private final UserService userService;
     private final UserRepository repository;
+    private final SoapSearchService soapSearchService;
 
     @Override
     public List<UserSoap> getAllUsers() {
@@ -52,7 +56,26 @@ public class UserSoapEndpointImpl implements UserSoapEndpoint {
         userService.updateUser(toDto(user), id);
     }
 
+    @Override
+    public List<UserSoap> searchUsers(String term) {
+        try {
+            SoapSearchResultDto result = soapSearchService.search(term, ApiMode.ONLINE);
+            if (!result.valid()) {
+                return List.of();
+            }
+            return result.users().stream()
+                    .map(this::toSoapFromDto)
+                    .toList();
+        } catch (Exception exception) {
+            return List.of();
+        }
+    }
+
    // ---- mapping helpers ----
+    private UserSoap toSoapFromDto(UserDto dto) {
+        return new UserSoap(null, dto.name(), dto.email(), dto.gender(), dto.status());
+    }
+
     private UserSoap toSoap(UserDto dto) {
 
         List<UserDto> userDtoList = userService.getAllUsers().stream()

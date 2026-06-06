@@ -1,6 +1,6 @@
 package hr.algebra.iis.users.iisprojectgoran.controller.mvc;
 
-import hr.algebra.iis.users.iisprojectgoran.configuration.ApiMode;
+import hr.algebra.iis.users.iisprojectgoran.model.ApiMode;
 import hr.algebra.iis.users.iisprojectgoran.service.ApiModeService;
 import hr.algebra.iis.users.iisprojectgoran.service.CloudUserService;
 import hr.algebra.iis.users.iisprojectgoran.service.interfaces.UserService;

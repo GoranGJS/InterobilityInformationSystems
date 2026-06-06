@@ -10,6 +10,7 @@
             <a class="nav-item nav-link" th:href="@{/home}">Home</a>
             <a class="nav-item nav-link" th:href="@{/data-entry}">Data Entry</a>
             <a class="nav-item nav-link" th:href="@{/soap-search}">SOAP Search</a>
+            <a class="nav-item nav-link" th:href="@{/graphql-ui}">GraphQL</a>
             <a class="nav-item nav-link" th:href="@{/weather}">Weather</a>
             <a class="nav-item nav-link" th:href="@{/users}" sec:authorize="hasAnyRole('USER', 'ADMIN')">Cloud Users</a>
             <a class="nav-item nav-link" th:href="@{/admin/users}" sec:authorize="hasRole('ADMIN')">Admin Panel</a>
