@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "hr.algebra.iis.users.iisprojectgoran.grpc.weather";
+option java_outer_classname = "WeatherProto";
+
+package weather;
+
+service WeatherService {
+  rpc GetWeatherFeed(GetWeatherFeedRequest) returns (WeatherFeedResponse);
+}
+
+message GetWeatherFeedRequest {
+  string city = 1;
+}
+
+message WeatherReading {
+  string city_name = 1;
+  string temperature = 2;
+  string humidity = 3;
+  string pressure = 4;
+  string wind_direction = 5;
+  string wind_speed = 6;
+  string condition = 7;
+}
+
+message WeatherFeedResponse {
+  string updated_at = 1;
+  repeated WeatherReading readings = 2;
+  int32 total_stations = 3;
+}

@@ -1,0 +1,28 @@
+<!DOCTYPE HTML>
+<html lang="en" xmlns:th="https://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
+<head><title>Navigation</title></head>
+<body>
+<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/home}">IIS Project</a>
+        <div class="navbar-nav">
+            <a class="nav-item nav-link" th:href="@{/home}">Home</a>
+            <a class="nav-item nav-link" th:href="@{/data-entry}">Data Entry</a>
+            <a class="nav-item nav-link" th:href="@{/soap-search}">SOAP Search</a>
+            <a class="nav-item nav-link" th:href="@{/weather}">Weather</a>
+            <a class="nav-item nav-link" th:href="@{/users}" sec:authorize="hasAnyRole('USER', 'ADMIN')">Cloud Users</a>
+            <a class="nav-item nav-link" th:href="@{/admin/users}" sec:authorize="hasRole('ADMIN')">Admin Panel</a>
+        </div>
+        <div class="ms-auto d-flex align-items-center gap-3">
+            <span class="text-light" sec:authorize="isAuthenticated()">
+                Signed in as <strong sec:authentication="name">user</strong>
+            </span>
+            <form th:action="@{/logout}" method="post" sec:authorize="isAuthenticated()">
+                <button type="submit" class="btn btn-outline-light btn-sm">Logout</button>
+            </form>
+        </div>
+    </div>
+</nav>
+</body>
+</html>

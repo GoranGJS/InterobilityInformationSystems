@@ -1,0 +1,61 @@
+<!DOCTYPE HTML>
+<html lang="en" xmlns:th="https://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>Home</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container">
+    <h1 class="h3 mb-4">Home</h1>
+
+    <div class="card shadow-sm" style="max-width: 32rem;">
+        <div class="card-body">
+            <h2 class="h5 card-title mb-3">Account overview</h2>
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Username</dt>
+                <dd class="col-sm-8" sec:authentication="name">user</dd>
+
+                <dt class="col-sm-4">Access level</dt>
+                <dd class="col-sm-8" th:text="${accessLevel}">Read-only</dd>
+
+                <dt class="col-sm-4">Status</dt>
+                <dd class="col-sm-8">
+                    <span class="badge"
+                          th:classappend="${currentMode.name() == 'ONLINE'} ? ' text-bg-success' : ' text-bg-secondary'"
+                          th:text="${onlineStatus}">Offline</span>
+                </dd>
+
+                <dt class="col-sm-4">Active API</dt>
+                <dd class="col-sm-8" th:text="${apiDescription}">Custom REST API</dd>
+            </dl>
+
+            <div class="mt-4">
+                <p class="text-muted small mb-2">Switch between the public REST API and your custom REST API.</p>
+                <div class="btn-group" role="group" aria-label="API mode">
+                    <form th:action="@{/home/api-mode}" method="post" class="d-inline">
+                        <input type="hidden" name="mode" value="ONLINE"/>
+                        <button type="submit"
+                                class="btn btn-outline-success"
+                                th:classappend="${currentMode.name() == 'ONLINE'} ? ' active' : ''">
+                            Online (Public API)
+                        </button>
+                    </form>
+                    <form th:action="@{/home/api-mode}" method="post" class="d-inline ms-2">
+                        <input type="hidden" name="mode" value="OFFLINE"/>
+                        <button type="submit"
+                                class="btn btn-outline-secondary"
+                                th:classappend="${currentMode.name() == 'OFFLINE'} ? ' active' : ''">
+                            Offline (Custom API)
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

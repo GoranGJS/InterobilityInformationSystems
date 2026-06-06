@@ -1,4 +1,4 @@
-package hr.algebra.iis.users.iisprojectgoran.controller;
+package hr.algebra.iis.users.iisprojectgoran.controller.rest;
 
 import hr.algebra.iis.users.iisprojectgoran.dto.UserDto;
 

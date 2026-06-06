@@ -3,7 +3,7 @@ package hr.algebra.iis.users.iisprojectgoran.soap;
 import hr.algebra.iis.users.iisprojectgoran.dto.UserDto;
 import hr.algebra.iis.users.iisprojectgoran.model.User;
 import hr.algebra.iis.users.iisprojectgoran.repository.UserRepository;
-import hr.algebra.iis.users.iisprojectgoran.service.UserService;
+import hr.algebra.iis.users.iisprojectgoran.service.interfaces.UserService;
 import jakarta.jws.WebService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;

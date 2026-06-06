@@ -1,7 +1,7 @@
-package hr.algebra.iis.users.iisprojectgoran.controller;
+package hr.algebra.iis.users.iisprojectgoran.controller.rest;
 
 import hr.algebra.iis.users.iisprojectgoran.dto.UserDto;
-import hr.algebra.iis.users.iisprojectgoran.service.UserService;
+import hr.algebra.iis.users.iisprojectgoran.service.interfaces.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;

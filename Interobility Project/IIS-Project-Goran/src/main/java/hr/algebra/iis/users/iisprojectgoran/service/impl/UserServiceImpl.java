@@ -1,8 +1,9 @@
-package hr.algebra.iis.users.iisprojectgoran.service;
+package hr.algebra.iis.users.iisprojectgoran.service.impl;
 
 import hr.algebra.iis.users.iisprojectgoran.dto.UserDto;
 import hr.algebra.iis.users.iisprojectgoran.model.User;
 import hr.algebra.iis.users.iisprojectgoran.repository.UserRepository;
+import hr.algebra.iis.users.iisprojectgoran.service.interfaces.UserService;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -28,6 +29,11 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public Optional<UserDto> findByName(String name) {
+        return userRepository.findByName(name).map(this::convertDomainToDto);
+    }
+
+    @Override
     public UserDto saveNewUser(UserDto userDto) {
         return convertDomainToDto(userRepository.save(convertDtoToDomain(userDto)));
     }
@@ -35,6 +41,13 @@ public class UserServiceImpl implements UserService {
     @Override
     public void deleteUser(Integer id) {
         userRepository.deleteById(id);
+    }
+
+    @Override
+    public void deleteByName(String name) {
+        User user = userRepository.findByName(name)
+                .orElseThrow(() -> new IllegalArgumentException("User not found: " + name));
+        userRepository.delete(user);
     }
 
     @Override
@@ -49,7 +62,18 @@ public class UserServiceImpl implements UserService {
         userRepository.save(user);
     }
 
+    @Override
+    public void update(String name, UserDto userDto) {
+        User user = userRepository.findByName(name)
+                .orElseThrow(() -> new IllegalArgumentException("User not found: " + name));
 
+        user.setName(userDto.name());
+        user.setEmail(userDto.email());
+        user.setGender(userDto.gender());
+        user.setStatus(userDto.status());
+
+        userRepository.save(user);
+    }
 
     private UserDto convertDomainToDto(User user) {
         return new UserDto(
