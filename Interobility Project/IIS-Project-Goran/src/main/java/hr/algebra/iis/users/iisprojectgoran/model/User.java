@@ -1,24 +1,40 @@
 package hr.algebra.iis.users.iisprojectgoran.model;
 
-import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
-import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlRootElement;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.Setter;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.*;
 
+@NoArgsConstructor
 @AllArgsConstructor
 @Getter
 @Setter
-@JacksonXmlRootElement
+@Entity
+@Table(name = "users")
 public class User {
-    @JacksonXmlProperty
+
+    public User(String name,
+                String email,
+                String gender,
+                String status)
+    {
+        this.name = name;
+        this.email = email;
+        this.gender = gender;
+        this.status = status;
+    }
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
-    @JacksonXmlProperty
+
     private String name;
-    @JacksonXmlProperty
+
     private String email;
-    @JacksonXmlProperty
+
     private String gender;
-    @JacksonXmlProperty
+
     private String status;
 }
