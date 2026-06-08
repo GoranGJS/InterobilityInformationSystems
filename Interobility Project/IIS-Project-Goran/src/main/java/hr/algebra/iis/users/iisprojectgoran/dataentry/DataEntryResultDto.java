@@ -1,4 +1,6 @@
-package hr.algebra.iis.users.iisprojectgoran.dto;
+package hr.algebra.iis.users.iisprojectgoran.dataentry;
+
+import hr.algebra.iis.users.iisprojectgoran.dto.UserDto;
 
 import java.util.List;
 

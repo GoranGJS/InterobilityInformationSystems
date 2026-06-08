@@ -40,7 +40,7 @@ public class SecurityConfiguration {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET, "/api/cloud/**").hasAnyRole("USER", "ADMIN")
                         .requestMatchers("/api/cloud/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.GET, "/api/local/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/local/**").hasAnyRole("USER", "ADMIN")
                         .requestMatchers("/api/local/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/data-entry").hasRole("ADMIN")
                         .requestMatchers("/graphql").hasAnyRole("USER", "ADMIN")
@@ -65,13 +65,11 @@ public class SecurityConfiguration {
                         .requestMatchers("/auth/**").permitAll()
                         .requestMatchers("/ws/**").permitAll()
                         .requestMatchers("/login", "/css/**", "/js/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/data-entry").hasAnyRole("USER", "ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/data-entry").hasRole("ADMIN")
+                        .requestMatchers("/data-entry").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/soap-search").hasAnyRole("USER", "ADMIN")
                         .requestMatchers(HttpMethod.POST, "/soap-search").hasAnyRole("USER", "ADMIN")
                         .requestMatchers("/home", "/home/api-mode", "/weather", "/graphql-ui").hasAnyRole("USER", "ADMIN")
                         .requestMatchers("/users", "/users/**").hasAnyRole("USER", "ADMIN")
-                        .requestMatchers("/admin/**").hasRole("ADMIN")
                         .anyRequest().permitAll()
                 )
                 .formLogin(form -> form

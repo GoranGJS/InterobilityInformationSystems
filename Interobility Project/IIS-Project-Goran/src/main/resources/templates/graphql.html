@@ -10,51 +10,91 @@
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
 <div class="container">
-    <h1 class="h3 mb-3">GraphQL</h1>
+    <h1 class="h3 mb-1">GraphQL</h1>
     <p class="text-muted mb-4">
-        Custom REST API users via GraphQL. Active API:
-        <strong th:text="${apiDescription}">Custom REST API</strong>.
-        Use the API switch on Home to change the data source.
+        Queries and mutations run against the <strong>local database</strong> (custom REST API).
+        Mutations require <span class="badge text-bg-warning">ADMIN</span> role.
     </p>
 
-    <div class="mb-4">
-        <h2 class="h5">Example query</h2>
-        <pre class="bg-light border rounded p-3 small mb-0">query {
-  users(apiMode: ONLINE) { id name email gender status }
-}</pre>
-        <p class="text-muted small mt-2 mb-0">
-            POST to <code>/graphql</code> with a JWT Bearer token (same as REST <code>/api/**</code>).
-            Mutations (create, update, delete) require ADMIN role and work on the local database only.
-        </p>
-    </div>
+    <div class="row g-4">
 
-    <h2 class="h5">Query result</h2>
-    <div class="table-responsive">
-        <table class="table table-striped table-hover align-middle">
-            <thead class="table-dark">
-            <tr>
-                <th th:if="${offlineMode}">Id</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Gender</th>
-                <th>Status</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="user : ${users}">
-                <td th:if="${offlineMode}" th:text="${user.id()}">1</td>
-                <td th:text="${user.name()}">Name</td>
-                <td th:text="${user.email()}">email@example.com</td>
-                <td th:text="${user.gender()}">male</td>
-                <td>
-                    <span class="badge"
-                          th:classappend="${user.status() == 'active'} ? ' text-bg-success' : ' text-bg-secondary'"
-                          th:text="${user.status()}">active</span>
-                </td>
-            </tr>
-            </tbody>
-        </table>
+        <!-- left: editor -->
+        <div class="col-lg-6">
+            <form th:action="@{/graphql-ui}" method="post">
+                <label for="queryInput" class="form-label fw-semibold">Query / Mutation</label>
+                <textarea id="queryInput"
+                          name="query"
+                          class="form-control font-monospace mb-3"
+                          rows="14"
+                          spellcheck="false"
+                          th:text="${query}"></textarea>
+                <button type="submit" class="btn btn-primary">Run</button>
+            </form>
+
+            <div class="mt-4">
+                <p class="fw-semibold mb-2">Examples</p>
+                <div class="d-none" id="example-queries">
+                    <textarea th:each="example, stat : ${examples}"
+                              th:id="'example-query-' + ${stat.index}"
+                              th:text="${example[1]}"></textarea>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button"
+                            class="btn btn-outline-secondary btn-sm example-btn"
+                            th:each="example, stat : ${examples}"
+                            th:text="${example[0]}"
+                            th:attr="data-example-id=${stat.index}">Example</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- right: result -->
+        <div class="col-lg-6">
+            <p class="fw-semibold mb-2">Result</p>
+
+            <div th:if="${result == null}" class="text-muted fst-italic">
+                Run a query to see the result here.
+            </div>
+
+            <div th:if="${result != null and result.hasErrors()}" class="alert alert-danger mb-3">
+                <p class="fw-semibold mb-1">Errors:</p>
+                <ul class="mb-0">
+                    <li th:each="error : ${result.errors()}" th:text="${error}">Error</li>
+                </ul>
+            </div>
+
+            <div th:if="${result != null}">
+                <pre class="bg-light border rounded p-3 small graphql-result"
+                     th:text="${result.resultJson()}">{}</pre>
+            </div>
+        </div>
     </div>
 </div>
+
+<style>
+    .graphql-result {
+        white-space: pre-wrap;
+        word-break: break-word;
+        min-height: 10rem;
+        max-height: 36rem;
+        overflow-y: auto;
+    }
+    textarea.font-monospace {
+        font-size: 0.85rem;
+    }
+</style>
+<script>
+    document.querySelectorAll('.example-btn').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var exampleId = button.getAttribute('data-example-id');
+            var source = document.getElementById('example-query-' + exampleId);
+            var queryInput = document.getElementById('queryInput');
+            if (source && queryInput) {
+                queryInput.value = source.value;
+                queryInput.focus();
+            }
+        });
+    });
+</script>
 </body>
 </html>

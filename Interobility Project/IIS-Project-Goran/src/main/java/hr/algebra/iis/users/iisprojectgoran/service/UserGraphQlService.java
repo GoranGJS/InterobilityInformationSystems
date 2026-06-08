@@ -22,15 +22,19 @@ public class UserGraphQlService {
     private final UserService userService;
     private final UserRepository userRepository;
 
+    public List<GraphUser> getLocalUsers() {
+        return userRepository.findAll().stream()
+                .map(this::fromLocalUser)
+                .toList();
+    }
+
     public List<GraphUser> getUsers(ApiMode apiMode) throws IOException {
         if (apiMode == ApiMode.ONLINE) {
             return cloudUserService.getAllUsers().stream()
                     .map(this::fromCloudUser)
                     .toList();
         }
-        return userRepository.findAll().stream()
-                .map(this::fromLocalUser)
-                .toList();
+        return getLocalUsers();
     }
 
     public Optional<GraphUser> getUserById(Integer id) {

@@ -1,7 +1,5 @@
-package hr.algebra.iis.users.iisprojectgoran.service;
+package hr.algebra.iis.users.iisprojectgoran.weathergrpc;
 
-import hr.algebra.iis.users.iisprojectgoran.dto.DhmzWeatherFeedDto;
-import hr.algebra.iis.users.iisprojectgoran.dto.WeatherReadingDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;

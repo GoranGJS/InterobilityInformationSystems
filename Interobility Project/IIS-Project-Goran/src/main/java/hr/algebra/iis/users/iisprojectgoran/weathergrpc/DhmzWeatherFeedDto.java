@@ -1,4 +1,4 @@
-package hr.algebra.iis.users.iisprojectgoran.dto;
+package hr.algebra.iis.users.iisprojectgoran.weathergrpc;
 
 import java.util.List;
 

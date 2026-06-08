@@ -1,4 +1,4 @@
-package hr.algebra.iis.users.iisprojectgoran.service;
+package hr.algebra.iis.users.iisprojectgoran.dataentry;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -6,7 +6,6 @@ import com.networknt.schema.JsonSchema;
 import com.networknt.schema.JsonSchemaFactory;
 import com.networknt.schema.SpecVersion;
 import com.networknt.schema.ValidationMessage;
-import hr.algebra.iis.users.iisprojectgoran.dto.DataEntryResultDto;
 import hr.algebra.iis.users.iisprojectgoran.dto.UserDto;
 import hr.algebra.iis.users.iisprojectgoran.service.interfaces.UserService;
 import lombok.RequiredArgsConstructor;

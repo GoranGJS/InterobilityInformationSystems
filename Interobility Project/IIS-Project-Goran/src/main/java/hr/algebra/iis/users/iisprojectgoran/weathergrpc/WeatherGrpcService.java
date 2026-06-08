@@ -1,12 +1,9 @@
-package hr.algebra.iis.users.iisprojectgoran.grpc;
+package hr.algebra.iis.users.iisprojectgoran.weathergrpc;
 
-import hr.algebra.iis.users.iisprojectgoran.dto.DhmzWeatherFeedDto;
-import hr.algebra.iis.users.iisprojectgoran.dto.WeatherReadingDto;
 import hr.algebra.iis.users.iisprojectgoran.grpc.weather.GetWeatherFeedRequest;
 import hr.algebra.iis.users.iisprojectgoran.grpc.weather.WeatherFeedResponse;
 import hr.algebra.iis.users.iisprojectgoran.grpc.weather.WeatherReading;
 import hr.algebra.iis.users.iisprojectgoran.grpc.weather.WeatherServiceGrpc;
-import hr.algebra.iis.users.iisprojectgoran.service.DhmzWeatherService;
 import io.grpc.Status;
 import io.grpc.stub.StreamObserver;
 import lombok.RequiredArgsConstructor;

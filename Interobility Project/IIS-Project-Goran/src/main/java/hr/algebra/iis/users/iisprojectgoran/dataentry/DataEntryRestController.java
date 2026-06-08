@@ -1,7 +1,5 @@
-package hr.algebra.iis.users.iisprojectgoran.controller.rest;
+package hr.algebra.iis.users.iisprojectgoran.dataentry;
 
-import hr.algebra.iis.users.iisprojectgoran.dto.DataEntryResultDto;
-import hr.algebra.iis.users.iisprojectgoran.service.DataEntryService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

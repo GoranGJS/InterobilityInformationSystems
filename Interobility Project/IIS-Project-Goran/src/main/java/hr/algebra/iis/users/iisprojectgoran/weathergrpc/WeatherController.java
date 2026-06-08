@@ -1,7 +1,5 @@
-package hr.algebra.iis.users.iisprojectgoran.controller.mvc;
+package hr.algebra.iis.users.iisprojectgoran.weathergrpc;
 
-import hr.algebra.iis.users.iisprojectgoran.dto.WeatherReadingDto;
-import hr.algebra.iis.users.iisprojectgoran.grpc.WeatherGrpcService;
 import hr.algebra.iis.users.iisprojectgoran.grpc.weather.GetWeatherFeedRequest;
 import hr.algebra.iis.users.iisprojectgoran.grpc.weather.WeatherServiceGrpc;
 import io.grpc.StatusRuntimeException;
