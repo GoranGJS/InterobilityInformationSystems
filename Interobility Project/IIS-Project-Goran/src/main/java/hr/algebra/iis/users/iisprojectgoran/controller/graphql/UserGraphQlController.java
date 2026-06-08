@@ -1,7 +1,6 @@
 package hr.algebra.iis.users.iisprojectgoran.controller.graphql;
 
-import hr.algebra.iis.users.iisprojectgoran.dto.GraphUser;
-import hr.algebra.iis.users.iisprojectgoran.dto.UserInput;
+import hr.algebra.iis.users.iisprojectgoran.model.User;
 import hr.algebra.iis.users.iisprojectgoran.service.UserGraphQlService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.graphql.data.method.annotation.Argument;
@@ -19,24 +18,24 @@ public class UserGraphQlController {
     private final UserGraphQlService userGraphQlService;
 
     @QueryMapping
-    public List<GraphUser> users() {
+    public List<User> users() {
         return userGraphQlService.getLocalUsers();
     }
 
     @QueryMapping
-    public GraphUser user(@Argument Integer id) {
+    public User user(@Argument Integer id) {
         return userGraphQlService.getUserById(id).orElse(null);
     }
 
     @MutationMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public GraphUser createUser(@Argument UserInput input) {
+    public User createUser(@Argument User input) {
         return userGraphQlService.createUser(input);
     }
 
     @MutationMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public GraphUser updateUser(@Argument Integer id, @Argument UserInput input) {
+    public User updateUser(@Argument Integer id, @Argument User input) {
         return userGraphQlService.updateUser(id, input);
     }
 

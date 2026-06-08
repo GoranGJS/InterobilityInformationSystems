@@ -15,7 +15,7 @@ import java.nio.charset.StandardCharsets;
 @RequiredArgsConstructor
 public class DataEntryController {
 
-    private final DataEntryService dataEntryService;
+    private final ValidationService validationService;
 
     @GetMapping("/data-entry")
     public String dataEntry() {
@@ -27,7 +27,7 @@ public class DataEntryController {
             @RequestParam("jsonFile") MultipartFile jsonFile,
             @RequestParam("xmlFile") MultipartFile xmlFile,
             Model model) throws IOException {
-        DataEntryResultDto result = dataEntryService.importUser(
+        DataEntryResultDto result = validationService.importUser(
                 readFile(jsonFile),
                 readFile(xmlFile)
         );

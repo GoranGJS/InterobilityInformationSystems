@@ -1,6 +1,5 @@
 package hr.algebra.iis.users.iisprojectgoran.service.impl;
 
-import hr.algebra.iis.users.iisprojectgoran.dto.UserDto;
 import hr.algebra.iis.users.iisprojectgoran.model.User;
 import hr.algebra.iis.users.iisprojectgoran.repository.UserRepository;
 import hr.algebra.iis.users.iisprojectgoran.service.interfaces.UserService;
@@ -17,25 +16,19 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
 
     @Override
-    public List<UserDto> getAllUsers() {
-        return userRepository.findAll().stream()
-                .map(this::convertDomainToDto)
-                .toList();
+    public List<User> getAllUsers() {
+        return userRepository.findAll();
     }
 
     @Override
-    public Optional<UserDto> getUserById(Integer id) {
-        return userRepository.findById(id).map(this::convertDomainToDto);
+    public Optional<User> getUserById(Integer id) {
+        return userRepository.findById(id);
     }
 
     @Override
-    public Optional<UserDto> findByName(String name) {
-        return userRepository.findByName(name).map(this::convertDomainToDto);
-    }
-
-    @Override
-    public UserDto saveNewUser(UserDto userDto) {
-        return convertDomainToDto(userRepository.save(convertDtoToDomain(userDto)));
+    public User saveNewUser(User user) {
+        user.setId(null);
+        return userRepository.save(user);
     }
 
     @Override
@@ -51,43 +44,27 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public void updateUser(UserDto userDto, Integer id) {
+    public void updateUser(User incoming, Integer id) {
         User user = userRepository.findById(id).orElseThrow();
 
-        user.setName(userDto.getName());
-        user.setEmail(userDto.getEmail());
-        user.setGender(userDto.getGender());
-        user.setStatus(userDto.getStatus());
+        user.setName(incoming.getName());
+        user.setEmail(incoming.getEmail());
+        user.setGender(incoming.getGender());
+        user.setStatus(incoming.getStatus());
 
         userRepository.save(user);
     }
 
     @Override
-    public void update(String name, UserDto userDto) {
+    public void update(String name, User incoming) {
         User user = userRepository.findByName(name)
                 .orElseThrow(() -> new IllegalArgumentException("User not found: " + name));
 
-        user.setName(userDto.getName());
-        user.setEmail(userDto.getEmail());
-        user.setGender(userDto.getGender());
-        user.setStatus(userDto.getStatus());
+        user.setName(incoming.getName());
+        user.setEmail(incoming.getEmail());
+        user.setGender(incoming.getGender());
+        user.setStatus(incoming.getStatus());
 
         userRepository.save(user);
-    }
-
-    private UserDto convertDomainToDto(User user) {
-        return new UserDto(
-                user.getName(),
-                user.getEmail(),
-                user.getGender(),
-                user.getStatus());
-    }
-
-    private User convertDtoToDomain(UserDto userDto) {
-        return new User(
-                userDto.getName(),
-                userDto.getEmail(),
-                userDto.getGender(),
-                userDto.getStatus());
     }
 }

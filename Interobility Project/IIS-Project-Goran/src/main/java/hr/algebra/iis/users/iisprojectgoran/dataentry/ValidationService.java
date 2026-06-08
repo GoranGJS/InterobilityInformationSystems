@@ -1,42 +1,31 @@
 package hr.algebra.iis.users.iisprojectgoran.dataentry;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.networknt.schema.JsonSchema;
-import com.networknt.schema.JsonSchemaFactory;
-import com.networknt.schema.SpecVersion;
-import com.networknt.schema.ValidationMessage;
-import hr.algebra.iis.users.iisprojectgoran.dto.UserDto;
+import hr.algebra.iis.users.iisprojectgoran.model.User;
 import hr.algebra.iis.users.iisprojectgoran.service.interfaces.UserService;
+import hr.algebra.iis.users.iisprojectgoran.validation.SchemaValidator;
 import lombok.RequiredArgsConstructor;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import org.w3c.dom.Document;
 import org.w3c.dom.NodeList;
 import org.xml.sax.InputSource;
-import org.xml.sax.SAXException;
 
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.transform.stream.StreamSource;
-import javax.xml.validation.Schema;
-import javax.xml.validation.SchemaFactory;
-import javax.xml.validation.Validator;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
-public class DataEntryService {
+public class ValidationService {
 
     private static final String JSON_SCHEMA_PATH = "schema/user.schema.json";
     private static final String XSD_PATH = "xsd/user.xsd";
 
     private final UserService userService;
+    private final SchemaValidator schemaValidator;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     public DataEntryResultDto importUser(String jsonContent, String xmlContent) {
@@ -52,15 +41,15 @@ public class DataEntryService {
             return DataEntryResultDto.failure(errors);
         }
 
-        errors.addAll(validateJson(jsonContent));
-        errors.addAll(validateXml(xmlContent));
+        schemaValidator.validateJson(jsonContent, JSON_SCHEMA_PATH).forEach(message -> errors.add("JSON: " + message));
+        schemaValidator.validateXml(xmlContent, XSD_PATH).forEach(message -> errors.add("XML: " + message));
         if (!errors.isEmpty()) {
             return DataEntryResultDto.failure(errors);
         }
 
         try {
-            UserDto userFromJson = parseJsonUser(jsonContent);
-            UserDto userFromXml = parseXmlUser(xmlContent);
+            User userFromJson = parseJsonUser(jsonContent);
+            User userFromXml = parseXmlUser(xmlContent);
             if (!sameUser(userFromJson, userFromXml)) {
                 return DataEntryResultDto.failure(List.of(
                         "JSON and XML describe different users. Both files must contain the same user data."
@@ -72,47 +61,18 @@ public class DataEntryService {
         }
     }
 
-    private List<String> validateJson(String jsonContent) {
-        List<String> errors = new ArrayList<>();
-        try (InputStream schemaStream = new ClassPathResource(JSON_SCHEMA_PATH).getInputStream()) {
-            JsonSchema schema = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V7)
-                    .getSchema(schemaStream);
-            JsonNode jsonNode = objectMapper.readTree(jsonContent);
-            Set<ValidationMessage> validationMessages = schema.validate(jsonNode);
-            validationMessages.forEach(message -> errors.add("JSON: " + message.getMessage()));
-        } catch (IOException exception) {
-            errors.add("JSON: invalid file content.");
-        }
-        return errors;
+    private User parseJsonUser(String jsonContent) throws IOException {
+        return objectMapper.readValue(jsonContent, User.class);
     }
 
-    private List<String> validateXml(String xmlContent) {
-        List<String> errors = new ArrayList<>();
-        try (InputStream xsdStream = new ClassPathResource(XSD_PATH).getInputStream()) {
-            SchemaFactory schemaFactory = SchemaFactory.newInstance(XMLConstants.W3C_XML_SCHEMA_NS_URI);
-            Schema schema = schemaFactory.newSchema(new StreamSource(xsdStream));
-            Validator validator = schema.newValidator();
-            validator.validate(new StreamSource(new StringReader(xmlContent)));
-        } catch (SAXException exception) {
-            errors.add("XML: " + exception.getMessage());
-        } catch (IOException exception) {
-            errors.add("XML: invalid file content.");
-        }
-        return errors;
-    }
-
-    private UserDto parseJsonUser(String jsonContent) throws IOException {
-        return objectMapper.readValue(jsonContent, UserDto.class);
-    }
-
-    private UserDto parseXmlUser(String xmlContent) throws Exception {
+    private User parseXmlUser(String xmlContent) throws Exception {
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
         factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
         Document document = factory.newDocumentBuilder()
                 .parse(new InputSource(new StringReader(xmlContent)));
         document.getDocumentElement().normalize();
 
-        return new UserDto(
+        return new User(
                 textContent(document, "name"),
                 textContent(document, "email"),
                 textContent(document, "gender"),
@@ -128,7 +88,7 @@ public class DataEntryService {
         return nodes.item(0).getTextContent().trim();
     }
 
-    private boolean sameUser(UserDto first, UserDto second) {
+    private boolean sameUser(User first, User second) {
         return first.getName().equals(second.getName())
                 && first.getEmail().equals(second.getEmail())
                 && first.getGender().equals(second.getGender())

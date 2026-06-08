@@ -1,6 +1,6 @@
 package hr.algebra.iis.users.iisprojectgoran.controller.rest;
 
-import hr.algebra.iis.users.iisprojectgoran.dto.UserDto;
+import hr.algebra.iis.users.iisprojectgoran.model.User;
 import hr.algebra.iis.users.iisprojectgoran.service.interfaces.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -19,19 +19,19 @@ public class UserLocalRestController implements UserBasicRestController {
 
     @Override
     @GetMapping("/users")
-    public List<UserDto> getAllUsers() throws IOException {
+    public List<User> getAllUsers() throws IOException {
         return userService.getAllUsers();
     }
 
     @GetMapping("/users/{id}")
-    public UserDto getUserById(@PathVariable Integer id) {
+    public User getUserById(@PathVariable Integer id) {
         return userService.getUserById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
     }
 
     @PostMapping("/users")
     @ResponseStatus(HttpStatus.CREATED)
-    public UserDto saveUser(@RequestBody UserDto user) {
+    public User saveUser(@RequestBody User user) {
         return userService.saveNewUser(user);
     }
 
@@ -43,7 +43,7 @@ public class UserLocalRestController implements UserBasicRestController {
 
     @PutMapping("/users/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void updateUser(@PathVariable Integer id, @RequestBody UserDto user) {
+    public void updateUser(@PathVariable Integer id, @RequestBody User user) {
         userService.updateUser(user, id);
     }
 }

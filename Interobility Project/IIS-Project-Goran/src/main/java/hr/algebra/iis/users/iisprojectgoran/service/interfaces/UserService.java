@@ -1,17 +1,16 @@
 package hr.algebra.iis.users.iisprojectgoran.service.interfaces;
 
-import hr.algebra.iis.users.iisprojectgoran.dto.UserDto;
+import hr.algebra.iis.users.iisprojectgoran.model.User;
 
 import java.util.List;
 import java.util.Optional;
 
 public interface UserService {
-    List<UserDto> getAllUsers();
-    Optional<UserDto> getUserById(Integer id);
-    Optional<UserDto> findByName(String name);
-    UserDto saveNewUser(UserDto userDto);
+    List<User> getAllUsers();
+    Optional<User> getUserById(Integer id);
+    User saveNewUser(User user);
     void deleteUser(Integer id);
     void deleteByName(String name);
-    void updateUser(UserDto userDto, Integer id);
-    void update(String name, UserDto userDto);
+    void updateUser(User user, Integer id);
+    void update(String name, User user);
 }

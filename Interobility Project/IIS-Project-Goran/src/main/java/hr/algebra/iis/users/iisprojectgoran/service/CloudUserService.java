@@ -2,7 +2,7 @@ package hr.algebra.iis.users.iisprojectgoran.service;
 
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
-import hr.algebra.iis.users.iisprojectgoran.dto.UserDto;
+import hr.algebra.iis.users.iisprojectgoran.model.User;
 import lombok.AllArgsConstructor;
 import org.asynchttpclient.AsyncHttpClient;
 import org.asynchttpclient.DefaultAsyncHttpClient;
@@ -19,7 +19,7 @@ public class CloudUserService {
 
     private final JsonMapper jsonMapper;
 
-    public List<UserDto> getAllUsers() throws IOException {
+    public List<User> getAllUsers() throws IOException {
         try (AsyncHttpClient client = new DefaultAsyncHttpClient()) {
             String responseBody = client.prepareGet(GOREST_USERS_URL)
                     .setHeader("Content-Type", "application/json")

@@ -17,13 +17,13 @@ import java.nio.charset.StandardCharsets;
 @RequiredArgsConstructor
 public class DataEntryRestController {
 
-    private final DataEntryService dataEntryService;
+    private final ValidationService validationService;
 
     @PostMapping
     public ResponseEntity<DataEntryResultDto> upload(
             @RequestParam("jsonFile") MultipartFile jsonFile,
             @RequestParam("xmlFile") MultipartFile xmlFile) throws IOException {
-        DataEntryResultDto result = dataEntryService.importUser(
+        DataEntryResultDto result = validationService.importUser(
                 readFile(jsonFile),
                 readFile(xmlFile)
         );

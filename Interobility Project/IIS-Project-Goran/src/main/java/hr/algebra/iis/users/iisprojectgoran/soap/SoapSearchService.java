@@ -1,30 +1,22 @@
 package hr.algebra.iis.users.iisprojectgoran.soap;
 
-import hr.algebra.iis.users.iisprojectgoran.dto.UserDto;
-import hr.algebra.iis.users.iisprojectgoran.model.ApiMode;
+import hr.algebra.iis.users.iisprojectgoran.model.User;
 import hr.algebra.iis.users.iisprojectgoran.service.CloudUserService;
-import hr.algebra.iis.users.iisprojectgoran.service.interfaces.UserService;
+import hr.algebra.iis.users.iisprojectgoran.validation.SchemaValidator;
 import lombok.RequiredArgsConstructor;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import org.xml.sax.InputSource;
-import org.xml.sax.SAXException;
 
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.transform.stream.StreamSource;
-import javax.xml.validation.Schema;
-import javax.xml.validation.SchemaFactory;
-import javax.xml.validation.Validator;
 import javax.xml.xpath.XPath;
 import javax.xml.xpath.XPathConstants;
 import javax.xml.xpath.XPathFactory;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.List;
@@ -37,35 +29,27 @@ public class SoapSearchService {
     private static final String USERS_XSD_PATH = "xsd/users.xsd";
 
     private final CloudUserService cloudUserService;
-    private final UserService userService;
+    private final SchemaValidator schemaValidator;
 
-    public SoapSearchResultDto search(String term, ApiMode apiMode) throws IOException {
-        List<UserDto> sourceUsers = fetchUsers(apiMode);
+    public List<User> search(String term) throws IOException {
+        List<User> sourceUsers = cloudUserService.getAllUsers();
         String generatedXml = buildUsersXml(sourceUsers);
-        List<String> validationErrors = validateUsersXml(generatedXml);
+        List<String> validationErrors = schemaValidator.validateXml(generatedXml, USERS_XSD_PATH);
 
         if (!validationErrors.isEmpty()) {
-            return SoapSearchResultDto.invalid(validationErrors, generatedXml);
+            throw new IllegalArgumentException(String.join("; ", validationErrors));
         }
 
         String normalizedTerm = term == null ? "" : term.trim().toLowerCase(Locale.ROOT);
-        List<UserDto> matchedUsers = normalizedTerm.isBlank()
+        return normalizedTerm.isBlank()
                 ? sourceUsers
                 : filterByXPath(generatedXml, normalizedTerm);
-
-        return SoapSearchResultDto.success(matchedUsers, generatedXml);
     }
 
-    private List<UserDto> fetchUsers(ApiMode apiMode) throws IOException {
-        return apiMode == ApiMode.ONLINE
-                ? cloudUserService.getAllUsers()
-                : userService.getAllUsers();
-    }
-
-    private String buildUsersXml(List<UserDto> users) {
+    private String buildUsersXml(List<User> users) {
         StringBuilder xml = new StringBuilder();
         xml.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<users>\n");
-        for (UserDto user : users) {
+        for (User user : users) {
             xml.append("  <user>\n")
                     .append(tag("name", user.getName(), "    "))
                     .append(tag("email", user.getEmail(), "    "))
@@ -90,22 +74,7 @@ public class SoapSearchService {
                 .replace("'", "&apos;");
     }
 
-    private List<String> validateUsersXml(String xmlContent) {
-        List<String> errors = new ArrayList<>();
-        try (InputStream xsdStream = new ClassPathResource(USERS_XSD_PATH).getInputStream()) {
-            SchemaFactory schemaFactory = SchemaFactory.newInstance(XMLConstants.W3C_XML_SCHEMA_NS_URI);
-            Schema schema = schemaFactory.newSchema(new StreamSource(xsdStream));
-            Validator validator = schema.newValidator();
-            validator.validate(new StreamSource(new StringReader(xmlContent)));
-        } catch (SAXException exception) {
-            errors.add(exception.getMessage());
-        } catch (IOException exception) {
-            errors.add("Unable to validate generated XML.");
-        }
-        return errors;
-    }
-
-    private List<UserDto> filterByXPath(String xmlContent, String normalizedTerm) {
+    private List<User> filterByXPath(String xmlContent, String normalizedTerm) {
         try {
             Document document = parseDocument(xmlContent);
             String safeTerm = normalizedTerm.replace("'", "");
@@ -119,11 +88,11 @@ public class SoapSearchService {
             XPath xpath = XPathFactory.newInstance().newXPath();
             NodeList nodes = (NodeList) xpath.evaluate(expression, document, XPathConstants.NODESET);
 
-            List<UserDto> users = new ArrayList<>();
+            List<User> users = new ArrayList<>();
             for (int index = 0; index < nodes.getLength(); index++) {
                 Node node = nodes.item(index);
                 if (node.getNodeType() == Node.ELEMENT_NODE) {
-                    users.add(toUserDto((Element) node));
+                    users.add(toUser((Element) node));
                 }
             }
             return users;
@@ -141,8 +110,8 @@ public class SoapSearchService {
         return document;
     }
 
-    private UserDto toUserDto(Element userElement) {
-        return new UserDto(
+    private User toUser(Element userElement) {
+        return new User(
                 textContent(userElement, "name"),
                 textContent(userElement, "email"),
                 textContent(userElement, "gender"),

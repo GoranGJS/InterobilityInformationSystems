@@ -12,30 +12,26 @@
 <div class="container">
     <h1 class="h3 mb-3">SOAP Search</h1>
     <p class="text-muted mb-4">
-        Calls the SOAP service at <code>/ws/users</code> using the active API:
-        <strong th:text="${apiDescription}">Public REST API</strong>.
+        Sends a SOAP envelope to <code>/ws/users</code> using the public REST API (GoRest).
         The server fetches REST data, builds XML, validates with <code>users.xsd</code>, and filters with XPath.
     </p>
 
-    <form th:action="@{/soap-search}" method="post" class="d-flex gap-2 mb-4" style="max-width: 28rem;">
+    <div class="d-flex gap-2 mb-4" style="max-width: 28rem;">
         <input type="search"
-               name="term"
+               id="termInput"
                class="form-control"
-               placeholder="Search term..."
-               th:value="${term}"/>
-        <button type="submit" class="btn btn-primary">Search</button>
-    </form>
-
-    <div th:if="${errorMessage != null}" class="alert alert-danger" th:text="${errorMessage}">
-        SOAP request failed.
+               placeholder="Search term..."/>
+        <button type="button" id="searchBtn" class="btn btn-primary">Search</button>
     </div>
 
-    <div th:if="${users != null and errorMessage == null}">
+    <div id="errorMessage" class="alert alert-danger d-none"></div>
+
+    <div id="usersSection" class="d-none mb-4">
         <h2 class="h5">Search results</h2>
-        <div th:if="${users.isEmpty()}" class="alert alert-warning mb-0">
+        <div id="noUsersMessage" class="alert alert-warning d-none mb-0">
             No users matched your search term.
         </div>
-        <div th:if="${!users.isEmpty()}" class="table-responsive">
+        <div id="usersTableWrap" class="table-responsive d-none">
             <table class="table table-striped table-hover align-middle">
                 <thead class="table-dark">
                 <tr>
@@ -45,17 +41,209 @@
                     <th>Status</th>
                 </tr>
                 </thead>
-                <tbody>
-                <tr th:each="user : ${users}">
-                    <td th:text="${user.name}">John</td>
-                    <td th:text="${user.email}">john@example.com</td>
-                    <td th:text="${user.gender}">male</td>
-                    <td th:text="${user.status}">active</td>
-                </tr>
-                </tbody>
+                <tbody id="usersTableBody"></tbody>
             </table>
         </div>
     </div>
+
+    <div>
+        <h2 class="h5">SOAP response</h2>
+        <pre id="soapResult" class="bg-light border rounded p-3 small soap-result">SOAP response will appear here.</pre>
+    </div>
 </div>
+
+<style>
+    .soap-result {
+        white-space: pre-wrap;
+        word-break: break-word;
+        min-height: 10rem;
+        max-height: 36rem;
+        overflow-y: auto;
+        font-family: Consolas, Monaco, "Courier New", monospace;
+        font-size: 0.85rem;
+        line-height: 1.4;
+    }
+</style>
+<script>
+    document.getElementById('searchBtn').addEventListener('click', callSoap);
+
+    async function callSoap() {
+        const term = document.getElementById('termInput').value;
+        const errorEl = document.getElementById('errorMessage');
+        const resultEl = document.getElementById('soapResult');
+
+        hideUsersSection();
+        errorEl.classList.add('d-none');
+        errorEl.textContent = '';
+        resultEl.textContent = 'Sending SOAP request...';
+
+        const envelope = `<?xml version="1.0" encoding="utf-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <ns:searchUsers xmlns:ns="http://soap.isi.algebra.hr/">
+      <term>${escapeXml(term)}</term>
+    </ns:searchUsers>
+  </soap:Body>
+</soap:Envelope>`;
+
+        try {
+            const response = await fetch('/ws/users', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'text/xml; charset=utf-8',
+                    'SOAPAction': ''
+                },
+                body: envelope
+            });
+
+            const body = await response.text();
+            const doc = parseXml(body);
+            resultEl.textContent = formatXml(body);
+
+            const fault = doc ? findSoapFault(doc) : null;
+            if (fault) {
+                errorEl.textContent = fault;
+                errorEl.classList.remove('d-none');
+                return;
+            }
+
+            if (!response.ok) {
+                errorEl.textContent = 'SOAP request failed with status ' + response.status + '.';
+                errorEl.classList.remove('d-none');
+                return;
+            }
+
+            if (doc) {
+                renderUsers(parseUsers(doc));
+            }
+        } catch (error) {
+            resultEl.textContent = 'SOAP response will appear here.';
+            errorEl.textContent = error.message;
+            errorEl.classList.remove('d-none');
+        }
+    }
+
+    function parseXml(xml) {
+        const doc = new DOMParser().parseFromString(xml, 'application/xml');
+        if (doc.getElementsByTagName('parsererror').length > 0) {
+            return null;
+        }
+        return doc;
+    }
+
+    function findSoapFault(doc) {
+        const faults = doc.getElementsByTagNameNS('http://schemas.xmlsoap.org/soap/envelope/', 'Fault');
+        if (faults.length === 0) {
+            return null;
+        }
+
+        const fault = faults[0];
+        const faultString = fault.getElementsByTagName('faultstring')[0];
+        return faultString ? faultString.textContent.trim() : 'SOAP fault returned.';
+    }
+
+    function parseUsers(doc) {
+        const users = [];
+        const elements = doc.getElementsByTagName('*');
+
+        for (const element of elements) {
+            if (element.localName !== 'user') {
+                continue;
+            }
+
+            users.push({
+                name: textOf(element, 'name'),
+                email: textOf(element, 'email'),
+                gender: textOf(element, 'gender'),
+                status: textOf(element, 'status')
+            });
+        }
+
+        return users;
+    }
+
+    function textOf(parent, name) {
+        const elements = parent.getElementsByTagName(name);
+        return elements.length > 0 ? elements[0].textContent.trim() : '';
+    }
+
+    function renderUsers(users) {
+        const section = document.getElementById('usersSection');
+        const noUsers = document.getElementById('noUsersMessage');
+        const tableWrap = document.getElementById('usersTableWrap');
+        const tableBody = document.getElementById('usersTableBody');
+
+        section.classList.remove('d-none');
+        tableBody.innerHTML = '';
+
+        if (users.length === 0) {
+            noUsers.classList.remove('d-none');
+            tableWrap.classList.add('d-none');
+            return;
+        }
+
+        noUsers.classList.add('d-none');
+        tableWrap.classList.remove('d-none');
+
+        for (const user of users) {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${escapeHtml(user.name)}</td>
+                <td>${escapeHtml(user.email)}</td>
+                <td>${escapeHtml(user.gender)}</td>
+                <td>${escapeHtml(user.status)}</td>`;
+            tableBody.appendChild(row);
+        }
+    }
+
+    function hideUsersSection() {
+        document.getElementById('usersSection').classList.add('d-none');
+        document.getElementById('noUsersMessage').classList.add('d-none');
+        document.getElementById('usersTableWrap').classList.add('d-none');
+        document.getElementById('usersTableBody').innerHTML = '';
+    }
+
+    function formatXml(xml) {
+        const cleaned = xml.replace(/>\s+</g, '><').trim();
+        let formatted = '';
+        let pad = 0;
+        const padStep = '  ';
+
+        cleaned.split(/(?=<)/).forEach(function (node) {
+            if (!node) {
+                return;
+            }
+
+            if (node.match(/^<\/\w/)) {
+                pad = Math.max(pad - 1, 0);
+            }
+
+            formatted += padStep.repeat(pad) + node.trim() + '\n';
+
+            if (node.match(/^<\w[^>]*[^/]>.*$/) && !node.startsWith('<?') && !node.startsWith('<!')) {
+                pad += 1;
+            }
+        });
+
+        return formatted.trim();
+    }
+
+    function escapeXml(value) {
+        return String(value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&apos;');
+    }
+
+    function escapeHtml(value) {
+        return String(value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+</script>
 </body>
 </html>

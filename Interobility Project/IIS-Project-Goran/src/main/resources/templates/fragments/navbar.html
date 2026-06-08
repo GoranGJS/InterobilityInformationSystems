@@ -9,9 +9,9 @@
         <div class="navbar-nav">
             <a class="nav-item nav-link" th:href="@{/home}">Home</a>
             <a class="nav-item nav-link" th:href="@{/data-entry}" sec:authorize="hasRole('ADMIN')">Data Entry</a>
-            <a class="nav-item nav-link" th:href="@{/soap-search}">SOAP Search</a>
+            <a class="nav-item nav-link" th:href="@{/soap-search}" th:if="${session.apiMode != null and session.apiMode.name() == 'ONLINE'}">SOAP Search</a>
             <a class="nav-item nav-link" th:href="@{/weather}">Weather</a>
-            <a class="nav-item nav-link" th:href="@{/users}" sec:authorize="hasAnyRole('USER', 'ADMIN')">Cloud Users</a>
+            <a class="nav-item nav-link" th:href="@{/users}" sec:authorize="hasAnyRole('USER', 'ADMIN')">Users</a>
             <a class="nav-item nav-link" th:href="@{/graphql-ui}">GraphQL</a>
         </div>
         <div class="ms-auto d-flex align-items-center gap-3">
