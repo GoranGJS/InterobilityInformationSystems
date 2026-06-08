@@ -28,7 +28,7 @@ public class DataEntryRestController {
                 readFile(xmlFile)
         );
 
-        if (result.success()) {
+        if (result.isSuccess()) {
             return ResponseEntity.status(HttpStatus.CREATED).body(result);
         }
         return ResponseEntity.badRequest().body(result);

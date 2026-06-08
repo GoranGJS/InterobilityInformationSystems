@@ -32,10 +32,10 @@ public class DataEntryController {
                 readFile(xmlFile)
         );
 
-        if (result.success()) {
-            model.addAttribute("successMessage", "User saved: " + result.savedUser().name());
+        if (result.isSuccess()) {
+            model.addAttribute("successMessage", "User saved: " + result.getSavedUser().getName());
         } else {
-            model.addAttribute("errors", result.errors());
+            model.addAttribute("errors", result.getErrors());
         }
 
         return "data-entry";

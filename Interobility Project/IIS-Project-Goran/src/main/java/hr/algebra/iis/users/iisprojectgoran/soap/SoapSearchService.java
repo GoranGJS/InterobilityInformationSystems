@@ -1,8 +1,8 @@
-package hr.algebra.iis.users.iisprojectgoran.service;
+package hr.algebra.iis.users.iisprojectgoran.soap;
 
-import hr.algebra.iis.users.iisprojectgoran.dto.SoapSearchResultDto;
 import hr.algebra.iis.users.iisprojectgoran.dto.UserDto;
 import hr.algebra.iis.users.iisprojectgoran.model.ApiMode;
+import hr.algebra.iis.users.iisprojectgoran.service.CloudUserService;
 import hr.algebra.iis.users.iisprojectgoran.service.interfaces.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.ClassPathResource;
@@ -67,10 +67,10 @@ public class SoapSearchService {
         xml.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<users>\n");
         for (UserDto user : users) {
             xml.append("  <user>\n")
-                    .append(tag("name", user.name(), "    "))
-                    .append(tag("email", user.email(), "    "))
-                    .append(tag("gender", user.gender(), "    "))
-                    .append(tag("status", user.status(), "    "))
+                    .append(tag("name", user.getName(), "    "))
+                    .append(tag("email", user.getEmail(), "    "))
+                    .append(tag("gender", user.getGender(), "    "))
+                    .append(tag("status", user.getStatus(), "    "))
                     .append("  </user>\n");
         }
         xml.append("</users>\n");

@@ -1,10 +1,18 @@
 package hr.algebra.iis.users.iisprojectgoran.dto;
 
-public record GraphUser(
-        Integer id,
-        String name,
-        String email,
-        String gender,
-        String status
-) {
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+public class GraphUser {
+    private Integer id;
+    private String name;
+    private String email;
+    private String gender;
+    private String status;
 }

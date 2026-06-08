@@ -31,4 +31,10 @@ public interface UserSoapEndpoint {
     @WebMethod
     @WebResult(name = "user")
     List<UserSoap> searchUsers(@WebParam(name = "term") String term);
+
+    @WebMethod(operationName = "searchUsersWithApiMode")
+    @WebResult(name = "user")
+    List<UserSoap> searchUsers(
+            @WebParam(name = "term") String term,
+            @WebParam(name = "apiMode") String apiMode);
 }

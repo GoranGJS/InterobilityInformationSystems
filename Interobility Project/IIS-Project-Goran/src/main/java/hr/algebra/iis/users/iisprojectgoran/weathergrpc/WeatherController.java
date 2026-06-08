@@ -28,9 +28,9 @@ public class WeatherController {
                             .build()
             ));
 
-            model.addAttribute("updatedAt", feed.updatedAt());
-            model.addAttribute("readings", feed.readings());
-            model.addAttribute("totalStations", feed.totalStations());
+            model.addAttribute("updatedAt", feed.getUpdatedAt());
+            model.addAttribute("readings", feed.getReadings());
+            model.addAttribute("totalStations", feed.getTotalStations());
         } catch (StatusRuntimeException exception) {
             model.addAttribute("errorMessage", "Unable to load DHMZ weather feed. Please try again later.");
             model.addAttribute("updatedAt", "Unavailable");

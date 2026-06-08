@@ -1,13 +1,17 @@
 package hr.algebra.iis.users.iisprojectgoran.dto;
 
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
-public record UserDto(
-        String name,
-        String email,
-        String gender,
-        String status )
-{
-
-
-
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+public class UserDto {
+    private String name;
+    private String email;
+    private String gender;
+    private String status;
 }

@@ -59,13 +59,13 @@
             <div th:if="${result != null and result.hasErrors()}" class="alert alert-danger mb-3">
                 <p class="fw-semibold mb-1">Errors:</p>
                 <ul class="mb-0">
-                    <li th:each="error : ${result.errors()}" th:text="${error}">Error</li>
+                    <li th:each="error : ${result.errors}" th:text="${error}">Error</li>
                 </ul>
             </div>
 
             <div th:if="${result != null}">
                 <pre class="bg-light border rounded p-3 small graphql-result"
-                     th:text="${result.resultJson()}">{}</pre>
+                     th:text="${result.resultJson}">{}</pre>
             </div>
         </div>
     </div>

@@ -51,17 +51,17 @@
             </thead>
             <tbody>
             <tr th:each="reading : ${readings}">
-                <td th:text="${reading.cityName()}">Zagreb-Maksimir</td>
+                <td th:text="${reading.cityName}">Zagreb-Maksimir</td>
                 <td>
-                    <span th:text="${reading.condition()}">Oblačno</span>
+                    <span th:text="${reading.condition}">Oblačno</span>
                 </td>
-                <td th:text="${reading.temperature()}">18.5</td>
-                <td th:text="${reading.humidity()}">65</td>
-                <td th:text="${reading.pressure()}">1012.3</td>
+                <td th:text="${reading.temperature}">18.5</td>
+                <td th:text="${reading.humidity}">65</td>
+                <td th:text="${reading.pressure}">1012.3</td>
                 <td>
-                    <span th:text="${reading.windSpeed()}">2.5</span> m/s
-                    <span class="text-muted" th:if="${!#strings.isEmpty(reading.windDirection())}">
-                        <span th:text="${reading.windDirection()}">180</span>
+                    <span th:text="${reading.windSpeed}">2.5</span> m/s
+                    <span class="text-muted" th:if="${!#strings.isEmpty(reading.windDirection)}">
+                        <span th:text="${reading.windDirection}">180</span>
                     </span>
                 </td>
             </tr>

@@ -43,10 +43,10 @@ public class UserGraphQlService {
 
     public GraphUser createUser(UserInput input) {
         User saved = userRepository.save(new User(
-                input.name(),
-                input.email(),
-                input.gender(),
-                input.status()));
+                input.getName(),
+                input.getEmail(),
+                input.getGender(),
+                input.getStatus()));
         return fromLocalUser(saved);
     }
 
@@ -66,7 +66,7 @@ public class UserGraphQlService {
     }
 
     private GraphUser fromCloudUser(UserDto user) {
-        return new GraphUser(null, user.name(), user.email(), user.gender(), user.status());
+        return new GraphUser(null, user.getName(), user.getEmail(), user.getGender(), user.getStatus());
     }
 
     private GraphUser fromLocalUser(User user) {

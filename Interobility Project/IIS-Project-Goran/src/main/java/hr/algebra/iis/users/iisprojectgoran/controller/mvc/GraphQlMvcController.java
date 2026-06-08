@@ -26,7 +26,7 @@ public class GraphQlMvcController {
     @PostMapping("/graphql-ui")
     public String runQuery(@RequestParam String query, Model model) {
         GraphQlPageResultDto result = graphQlPageService.execute(query);
-        model.addAttribute("query", result.query());
+        model.addAttribute("query", result.getQuery());
         model.addAttribute("examples", graphQlPageService.exampleQueries());
         model.addAttribute("result", result);
         return "graphql";

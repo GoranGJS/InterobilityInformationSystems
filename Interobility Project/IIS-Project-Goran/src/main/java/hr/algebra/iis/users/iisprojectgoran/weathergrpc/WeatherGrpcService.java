@@ -22,12 +22,12 @@ public class WeatherGrpcService extends WeatherServiceGrpc.WeatherServiceImplBas
     public void getWeatherFeed(GetWeatherFeedRequest request, StreamObserver<WeatherFeedResponse> responseObserver) {
         try {
             DhmzWeatherFeedDto feed = dhmzWeatherService.fetchWeatherFeed();
-            List<WeatherReadingDto> readings = dhmzWeatherService.filterByCity(feed.readings(), request.getCity());
+            List<WeatherReadingDto> readings = dhmzWeatherService.filterByCity(feed.getReadings(), request.getCity());
 
             WeatherFeedResponse response = WeatherFeedResponse.newBuilder()
-                    .setUpdatedAt(feed.updatedAt())
+                    .setUpdatedAt(feed.getUpdatedAt())
                     .addAllReadings(readings.stream().map(WeatherGrpcService::toProto).toList())
-                    .setTotalStations(feed.readings().size())
+                    .setTotalStations(feed.getReadings().size())
                     .build();
 
             responseObserver.onNext(response);
@@ -49,13 +49,13 @@ public class WeatherGrpcService extends WeatherServiceGrpc.WeatherServiceImplBas
 
     private static WeatherReading toProto(WeatherReadingDto reading) {
         return WeatherReading.newBuilder()
-                .setCityName(reading.cityName())
-                .setTemperature(reading.temperature())
-                .setHumidity(reading.humidity())
-                .setPressure(reading.pressure())
-                .setWindDirection(reading.windDirection())
-                .setWindSpeed(reading.windSpeed())
-                .setCondition(reading.condition())
+                .setCityName(reading.getCityName())
+                .setTemperature(reading.getTemperature())
+                .setHumidity(reading.getHumidity())
+                .setPressure(reading.getPressure())
+                .setWindDirection(reading.getWindDirection())
+                .setWindSpeed(reading.getWindSpeed())
+                .setCondition(reading.getCondition())
                 .build();
     }
 

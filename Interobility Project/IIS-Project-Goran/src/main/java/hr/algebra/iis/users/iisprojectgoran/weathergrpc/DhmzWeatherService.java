@@ -45,7 +45,7 @@ public class DhmzWeatherService {
 
         String normalizedQuery = cityQuery.trim().toLowerCase(Locale.ROOT);
         return readings.stream()
-                .filter(reading -> reading.cityName().toLowerCase(Locale.ROOT).contains(normalizedQuery))
+                .filter(reading -> reading.getCityName().toLowerCase(Locale.ROOT).contains(normalizedQuery))
                 .toList();
     }
 

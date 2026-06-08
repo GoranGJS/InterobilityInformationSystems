@@ -129,9 +129,9 @@ public class DataEntryService {
     }
 
     private boolean sameUser(UserDto first, UserDto second) {
-        return first.name().equals(second.name())
-                && first.email().equals(second.email())
-                && first.gender().equals(second.gender())
-                && first.status().equals(second.status());
+        return first.getName().equals(second.getName())
+                && first.getEmail().equals(second.getEmail())
+                && first.getGender().equals(second.getGender())
+                && first.getStatus().equals(second.getStatus());
     }
 }

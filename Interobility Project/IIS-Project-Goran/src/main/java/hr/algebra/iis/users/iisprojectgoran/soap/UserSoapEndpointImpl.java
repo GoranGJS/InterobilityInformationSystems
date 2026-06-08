@@ -1,13 +1,12 @@
 package hr.algebra.iis.users.iisprojectgoran.soap;
 
-import hr.algebra.iis.users.iisprojectgoran.dto.SoapSearchResultDto;
 import hr.algebra.iis.users.iisprojectgoran.dto.UserDto;
 import hr.algebra.iis.users.iisprojectgoran.model.ApiMode;
 import hr.algebra.iis.users.iisprojectgoran.model.User;
 import hr.algebra.iis.users.iisprojectgoran.repository.UserRepository;
-import hr.algebra.iis.users.iisprojectgoran.service.SoapSearchService;
 import hr.algebra.iis.users.iisprojectgoran.service.interfaces.UserService;
 import jakarta.jws.WebService;
+import jakarta.xml.ws.WebServiceException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -35,7 +34,6 @@ public class UserSoapEndpointImpl implements UserSoapEndpoint {
 
     @Override
     public UserSoap getUserById(Integer id) {
-        // Optional -> object or null (SOAP returns an absent element)
         return userService.getUserById(id)
                 .map(this::toSoap)
                 .orElse(null);
@@ -60,10 +58,10 @@ public class UserSoapEndpointImpl implements UserSoapEndpoint {
     public List<UserSoap> searchUsers(String term) {
         try {
             SoapSearchResultDto result = soapSearchService.search(term, ApiMode.ONLINE);
-            if (!result.valid()) {
+            if (!result.isValid()) {
                 return List.of();
             }
-            return result.users().stream()
+            return result.getUsers().stream()
                     .map(this::toSoapFromDto)
                     .toList();
         } catch (Exception exception) {
@@ -71,25 +69,41 @@ public class UserSoapEndpointImpl implements UserSoapEndpoint {
         }
     }
 
-   // ---- mapping helpers ----
+    @Override
+    public List<UserSoap> searchUsers(String term, String apiMode) {
+        try {
+            ApiMode mode = ApiMode.ONLINE.name().equalsIgnoreCase(apiMode) ? ApiMode.ONLINE : ApiMode.OFFLINE;
+            SoapSearchResultDto result = soapSearchService.search(term, mode);
+            if (!result.isValid()) {
+                throw new WebServiceException(String.join("; ", result.getValidationErrors()));
+            }
+            return result.getUsers().stream()
+                    .map(this::toSoapFromDto)
+                    .toList();
+        } catch (WebServiceException exception) {
+            throw exception;
+        } catch (Exception exception) {
+            throw new WebServiceException("SOAP search failed: " + exception.getMessage(), exception);
+        }
+    }
+
     private UserSoap toSoapFromDto(UserDto dto) {
-        return new UserSoap(null, dto.name(), dto.email(), dto.gender(), dto.status());
+        return new UserSoap(null, dto.getName(), dto.getEmail(), dto.getGender(), dto.getStatus());
     }
 
     private UserSoap toSoap(UserDto dto) {
-
         List<UserDto> userDtoList = userService.getAllUsers().stream()
-                .filter(u -> u.name().equals(dto.name()))
+                .filter(u -> u.getName().equals(dto.getName()))
                 .toList();
 
-        User user = repository.findByName(userDtoList.getFirst().name()).get();
+        User user = repository.findByName(userDtoList.getFirst().getName()).get();
 
         return new UserSoap(
                 user.getId(),
-                dto.name(),
-                dto.email(),
-                dto.gender(),
-                dto.status());
+                dto.getName(),
+                dto.getEmail(),
+                dto.getGender(),
+                dto.getStatus());
     }
 
     private UserDto toDto(UserSoap userSoap) {

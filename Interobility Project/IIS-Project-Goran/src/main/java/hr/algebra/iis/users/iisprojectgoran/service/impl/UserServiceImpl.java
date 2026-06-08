@@ -54,10 +54,10 @@ public class UserServiceImpl implements UserService {
     public void updateUser(UserDto userDto, Integer id) {
         User user = userRepository.findById(id).orElseThrow();
 
-        user.setName(userDto.name());
-        user.setEmail(userDto.email());
-        user.setGender(userDto.gender());
-        user.setStatus(userDto.status());
+        user.setName(userDto.getName());
+        user.setEmail(userDto.getEmail());
+        user.setGender(userDto.getGender());
+        user.setStatus(userDto.getStatus());
 
         userRepository.save(user);
     }
@@ -67,10 +67,10 @@ public class UserServiceImpl implements UserService {
         User user = userRepository.findByName(name)
                 .orElseThrow(() -> new IllegalArgumentException("User not found: " + name));
 
-        user.setName(userDto.name());
-        user.setEmail(userDto.email());
-        user.setGender(userDto.gender());
-        user.setStatus(userDto.status());
+        user.setName(userDto.getName());
+        user.setEmail(userDto.getEmail());
+        user.setGender(userDto.getGender());
+        user.setStatus(userDto.getStatus());
 
         userRepository.save(user);
     }
@@ -85,9 +85,9 @@ public class UserServiceImpl implements UserService {
 
     private User convertDtoToDomain(UserDto userDto) {
         return new User(
-                userDto.name(),
-                userDto.email(),
-                userDto.gender(),
-                userDto.status());
+                userDto.getName(),
+                userDto.getEmail(),
+                userDto.getGender(),
+                userDto.getStatus());
     }
 }
