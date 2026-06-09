@@ -26,26 +26,32 @@ import java.util.Locale;
 @RequiredArgsConstructor
 public class SoapSearchService {
 
+
     private static final String USERS_XSD_PATH = "xsd/users.xsd";
 
     private final CloudUserService cloudUserService;
     private final SchemaValidator schemaValidator;
 
     public List<User> search(String term) throws IOException {
+
         List<User> sourceUsers = cloudUserService.getAllUsers();
+
+        // Convert gorest json to XML and validate against users.xsd.
         String generatedXml = buildUsersXml(sourceUsers);
         List<String> validationErrors = schemaValidator.validateXml(generatedXml, USERS_XSD_PATH);
-
         if (!validationErrors.isEmpty()) {
             throw new IllegalArgumentException(String.join("; ", validationErrors));
         }
 
+        //Return all or filter XPath.
         String normalizedTerm = term == null ? "" : term.trim().toLowerCase(Locale.ROOT);
         return normalizedTerm.isBlank()
                 ? sourceUsers
                 : filterByXPath(generatedXml, normalizedTerm);
     }
 
+
+    // Builds a <users> document from the REST response.
     private String buildUsersXml(List<User> users) {
         StringBuilder xml = new StringBuilder();
         xml.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<users>\n");
@@ -61,19 +67,13 @@ public class SoapSearchService {
         return xml.toString();
     }
 
+    // Format single XML element line
     private String tag(String name, String value, String indent) {
-        return indent + "<" + name + ">" + escapeXml(value == null ? "" : value) + "</" + name + ">\n";
+        return indent + "<" + name + ">" + (value == null ? "" : value) + "</" + name + ">\n";
     }
 
-    private String escapeXml(String value) {
-        return value
-                .replace("&", "&amp;")
-                .replace("<", "&lt;")
-                .replace(">", "&gt;")
-                .replace("\"", "&quot;")
-                .replace("'", "&apos;");
-    }
 
+    // Case-insensitive match on name/email (contains) and gender/status (exact)
     private List<User> filterByXPath(String xmlContent, String normalizedTerm) {
         try {
             Document document = parseDocument(xmlContent);
@@ -101,6 +101,7 @@ public class SoapSearchService {
         }
     }
 
+    // Parses XML string into DOM for XPath
     private Document parseDocument(String xmlContent) throws Exception {
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
         factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
@@ -109,6 +110,7 @@ public class SoapSearchService {
         document.getDocumentElement().normalize();
         return document;
     }
+
 
     private User toUser(Element userElement) {
         return new User(
@@ -119,6 +121,7 @@ public class SoapSearchService {
         );
     }
 
+    // Reads trimmed text from first child element with given tag name
     private String textContent(Element parent, String tagName) {
         NodeList nodes = parent.getElementsByTagName(tagName);
         if (nodes.getLength() == 0 || nodes.item(0) == null) {

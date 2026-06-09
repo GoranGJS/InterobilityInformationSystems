@@ -7,6 +7,7 @@ import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
@@ -15,6 +16,8 @@ import java.util.UUID;
 @AllArgsConstructor
 @Transactional
 public class RefreshTokenService {
+
+    private static final Duration REFRESH_TOKEN_VALIDITY = Duration.ofDays(7);
 
     private RefreshTokenRepository refreshTokenRepository;
     private AccountRepository accountRepository;
@@ -28,7 +31,7 @@ public class RefreshTokenService {
                 .accountInfo(accountRepository.findByName(username)
                         .orElseThrow(() -> new IllegalArgumentException("Account not found: " + username)))
                 .token(UUID.randomUUID().toString())
-                .expiryDate(Instant.now().plusMillis(600000))
+                .expiryDate(Instant.now().plus(REFRESH_TOKEN_VALIDITY))
                 .build();
         return refreshTokenRepository.save(refreshToken);
     }

@@ -11,7 +11,7 @@ import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
-public class UserGraphQlService {
+public class GraphQlUserService {
 
     private final UserService userService;
     private final UserRepository userRepository;

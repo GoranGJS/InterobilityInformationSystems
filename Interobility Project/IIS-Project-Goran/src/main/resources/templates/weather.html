@@ -15,7 +15,6 @@
             <h1 class="h3 mb-1">Weather</h1>
             <p class="text-muted mb-0">
                 DHMZ feed &middot; last update <strong th:text="${updatedAt}">06.06.2026. 21:00</strong>
-                &middot; <span th:text="${readings.size()}">0</span> of <span th:text="${totalStations}">0</span> stations
             </p>
         </div>
         <form th:action="@{/weather}" method="get" class="d-flex gap-2" style="min-width: 18rem;">

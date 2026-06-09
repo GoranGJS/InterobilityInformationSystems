@@ -27,7 +27,6 @@ public class WeatherGrpcService extends WeatherServiceGrpc.WeatherServiceImplBas
             WeatherFeedResponse response = WeatherFeedResponse.newBuilder()
                     .setUpdatedAt(feed.getUpdatedAt())
                     .addAllReadings(readings.stream().map(WeatherGrpcService::toProto).toList())
-                    .setTotalStations(feed.getReadings().size())
                     .build();
 
             responseObserver.onNext(response);
@@ -42,8 +41,7 @@ public class WeatherGrpcService extends WeatherServiceGrpc.WeatherServiceImplBas
     public static DhmzWeatherFeedDto toFeedDto(WeatherFeedResponse response) {
         return new DhmzWeatherFeedDto(
                 response.getUpdatedAt(),
-                response.getReadingsList().stream().map(WeatherGrpcService::toDto).toList(),
-                response.getTotalStations()
+                response.getReadingsList().stream().map(WeatherGrpcService::toDto).toList()
         );
     }
 

@@ -27,5 +27,4 @@ message WeatherReading {
 message WeatherFeedResponse {
   string updated_at = 1;
   repeated WeatherReading readings = 2;
-  int32 total_stations = 3;
 }

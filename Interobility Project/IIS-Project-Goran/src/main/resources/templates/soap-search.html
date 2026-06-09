@@ -51,7 +51,6 @@
         <pre id="soapResult" class="bg-light border rounded p-3 small soap-result">SOAP response will appear here.</pre>
     </div>
 </div>
-
 <style>
     .soap-result {
         white-space: pre-wrap;
@@ -77,15 +76,22 @@
         errorEl.textContent = '';
         resultEl.textContent = 'Sending SOAP request...';
 
+
+// Build the soap envelope
+
         const envelope = `<?xml version="1.0" encoding="utf-8"?>
-<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
-  <soap:Body>
-    <ns:searchUsers xmlns:ns="http://soap.isi.algebra.hr/">
-      <term>${escapeXml(term)}</term>
-    </ns:searchUsers>
-  </soap:Body>
+    <soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+    <soap:Body>
+
+        <ns:searchUsers xmlns:ns="http://soap.isi.algebra.hr/">
+        <term>${term}</term>
+     </ns:searchUsers>
+
+    </soap:Body>
 </soap:Envelope>`;
 
+
+// Send the HTTP request 
         try {
             const response = await fetch('/ws/users', {
                 method: 'POST',
@@ -96,9 +102,11 @@
                 body: envelope
             });
 
+//Handle Response
             const body = await response.text();
             const doc = parseXml(body);
             resultEl.textContent = formatXml(body);
+
 
             const fault = doc ? findSoapFault(doc) : null;
             if (fault) {
@@ -113,15 +121,19 @@
                 return;
             }
 
+// Success: extract User elements and fill table
             if (doc) {
                 renderUsers(parseUsers(doc));
             }
+
         } catch (error) {
             resultEl.textContent = 'SOAP response will appear here.';
             errorEl.textContent = error.message;
             errorEl.classList.remove('d-none');
         }
     }
+
+
 
     function parseXml(xml) {
         const doc = new DOMParser().parseFromString(xml, 'application/xml');
@@ -226,15 +238,6 @@
         });
 
         return formatted.trim();
-    }
-
-    function escapeXml(value) {
-        return String(value)
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&apos;');
     }
 
     function escapeHtml(value) {

@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class ApiModeService {
 
+
     private static final String SESSION_KEY = "apiMode";
 
     private final ApiModeProperties apiModeProperties;

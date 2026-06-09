@@ -13,7 +13,7 @@ import java.util.List;
 
 @Controller
 @RequiredArgsConstructor
-public class WeatherController {
+public class WeatherControllerMvc {
 
     private final WeatherServiceGrpc.WeatherServiceBlockingStub weatherServiceStub;
 
@@ -30,12 +30,10 @@ public class WeatherController {
 
             model.addAttribute("updatedAt", feed.getUpdatedAt());
             model.addAttribute("readings", feed.getReadings());
-            model.addAttribute("totalStations", feed.getTotalStations());
         } catch (StatusRuntimeException exception) {
             model.addAttribute("errorMessage", "Unable to load DHMZ weather feed. Please try again later.");
             model.addAttribute("updatedAt", "Unavailable");
             model.addAttribute("readings", List.<WeatherReadingDto>of());
-            model.addAttribute("totalStations", 0);
         }
 
         return "weather";

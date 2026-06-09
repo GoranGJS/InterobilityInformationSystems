@@ -23,11 +23,7 @@
                 <dd class="col-sm-8" th:text="${accessLevel}">Read-only</dd>
 
                 <dt class="col-sm-4">Status</dt>
-                <dd class="col-sm-8">
-                    <span class="badge"
-                          th:classappend="${currentMode.name() == 'ONLINE'} ? ' text-bg-success' : ' text-bg-secondary'"
-                          th:text="${onlineStatus}">Offline</span>
-                </dd>
+                <dd class="col-sm-8" th:text="${onlineStatus}">Offline</dd>
 
                 <dt class="col-sm-4">Active API</dt>
                 <dd class="col-sm-8" th:text="${apiDescription}">Custom REST API</dd>

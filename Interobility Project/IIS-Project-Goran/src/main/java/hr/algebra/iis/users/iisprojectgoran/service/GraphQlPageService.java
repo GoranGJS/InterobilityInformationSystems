@@ -34,6 +34,7 @@ public class GraphQlPageService {
                     trimmedQuery, null, null, null,
                     UUID.randomUUID().toString(), null);
 
+            //calls UserGraphQlController
             var response = executionGraphQlService.execute(request).block();
 
             if (response == null) {
@@ -64,7 +65,7 @@ public class GraphQlPageService {
                             status
                           }
                         }"""},
-                new String[]{"User by id", """
+                new String[]{"User by id (admin)", """
                         query {
                           user(id: 1) {
                             id

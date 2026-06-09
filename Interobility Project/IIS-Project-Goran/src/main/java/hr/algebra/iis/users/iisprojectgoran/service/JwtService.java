@@ -19,6 +19,8 @@ import java.util.function.Function;
 @AllArgsConstructor
 public class JwtService {
 
+    private static final long ACCESS_TOKEN_VALIDITY_MS = 1000L * 60 * 15; // 15 minutes
+
     private final JwtProperties jwtProperties;
 
     public String extractUsername(String token) {
@@ -61,7 +63,7 @@ public class JwtService {
                 .claims(claims)
                 .subject(username)
                 .issuedAt(new Date(System.currentTimeMillis()))
-                .expiration(new Date(System.currentTimeMillis() + 1000 * 6000))
+                .expiration(new Date(System.currentTimeMillis() + ACCESS_TOKEN_VALIDITY_MS))
                 .signWith(getSignKey())
                 .compact();
     }

@@ -14,5 +14,4 @@ import java.util.List;
 public class DhmzWeatherFeedDto {
     private String updatedAt;
     private List<WeatherReadingDto> readings;
-    private int totalStations;
 }

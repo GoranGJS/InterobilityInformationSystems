@@ -63,7 +63,7 @@ public class DhmzWeatherService {
 
             String updatedAt = readUpdatedAt(document);
             List<WeatherReadingDto> readings = parseReadings(document);
-            return new DhmzWeatherFeedDto(updatedAt, readings, readings.size());
+            return new DhmzWeatherFeedDto(updatedAt, readings);
         } catch (Exception exception) {
             throw new IOException("Failed to parse DHMZ weather feed.", exception);
         }
